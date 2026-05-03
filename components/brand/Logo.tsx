@@ -5,7 +5,15 @@ type LogoProps = {
 
 export function LogoWordmark({ color = "currentColor", className }: LogoProps) {
   return (
-    <svg viewBox="0 0 600 360" xmlns="http://www.w3.org/2000/svg" className={className} style={{ overflow: "visible" }}>
+    <svg
+      viewBox="0 0 600 360"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      width="100%"
+      height="100%"
+      preserveAspectRatio="xMidYMid meet"
+      style={{ overflow: "visible", display: "block" }}
+    >
       <g fill={color}>
         <text
           x="300"
@@ -48,7 +56,15 @@ export function LogoWordmark({ color = "currentColor", className }: LogoProps) {
 
 export function LogoCrest({ color = "currentColor", className }: LogoProps) {
   return (
-    <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" className={className}>
+    <svg
+      viewBox="0 0 400 400"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      width="100%"
+      height="100%"
+      preserveAspectRatio="xMidYMid meet"
+      style={{ display: "block" }}
+    >
       <circle cx="200" cy="200" r="190" fill="none" stroke={color} strokeWidth="4" />
       <circle cx="200" cy="200" r="178" fill="none" stroke={color} strokeWidth="1" />
       <defs>
@@ -107,7 +123,15 @@ export function LogoCrest({ color = "currentColor", className }: LogoProps) {
 
 export function LogoLockup({ color = "currentColor", className }: LogoProps) {
   return (
-    <svg viewBox="0 0 800 240" xmlns="http://www.w3.org/2000/svg" className={className}>
+    <svg
+      viewBox="0 0 800 240"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      width="100%"
+      height="100%"
+      preserveAspectRatio="xMidYMid meet"
+      style={{ display: "block" }}
+    >
       <g fill={color}>
         <text x="0" y="180" fontFamily="Archivo, sans-serif" fontWeight="900" fontSize="220" letterSpacing="-14">
           STP
@@ -142,7 +166,15 @@ export function LogoLockup({ color = "currentColor", className }: LogoProps) {
 export function LogoMotto({ color = "currentColor", accent, className }: LogoProps & { accent?: string }) {
   const a = accent ?? color;
   return (
-    <svg viewBox="0 0 700 380" xmlns="http://www.w3.org/2000/svg" className={className}>
+    <svg
+      viewBox="0 0 700 380"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      width="100%"
+      height="100%"
+      preserveAspectRatio="xMidYMid meet"
+      style={{ display: "block" }}
+    >
       <g fill={color}>
         <text
           x="350"
@@ -209,16 +241,24 @@ export function LogoMotto({ color = "currentColor", accent, className }: LogoPro
 
 export function LogoMonogram({ color = "currentColor", className }: LogoProps) {
   return (
-    <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" className={className}>
+    <svg
+      viewBox="0 0 240 200"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      width="100%"
+      height="100%"
+      preserveAspectRatio="xMidYMid meet"
+      style={{ display: "block", overflow: "visible" }}
+    >
       <text
-        x="100"
+        x="120"
         y="138"
         textAnchor="middle"
         fill={color}
         fontFamily="Archivo, sans-serif"
         fontWeight="900"
         fontSize="120"
-        letterSpacing="-8"
+        letterSpacing="-6"
       >
         STP
       </text>
@@ -228,7 +268,15 @@ export function LogoMonogram({ color = "currentColor", className }: LogoProps) {
 
 export function AvilaSilhouette({ color = "currentColor", className }: LogoProps) {
   return (
-    <svg viewBox="0 0 800 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" className={className}>
+    <svg
+      viewBox="0 0 800 120"
+      xmlns="http://www.w3.org/2000/svg"
+      preserveAspectRatio="none"
+      className={className}
+      width="100%"
+      height="100%"
+      style={{ display: "block" }}
+    >
       <path
         d={`M 0 120 L 0 80
             L 40 75 L 90 60 L 130 65 L 180 45 L 230 50

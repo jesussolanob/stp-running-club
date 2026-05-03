@@ -36,11 +36,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <header className="sticky top-0 z-30 bg-bone/95 backdrop-blur-sm border-b border-ink/10">
           <div className="max-w-7xl mx-auto px-4 md:px-8 py-3 md:py-4 flex items-center justify-between gap-4">
-            <Link href="/" aria-label="STP Running Club — home" className="flex items-center gap-3 shrink-0">
-              <span className="block w-8 h-8 md:w-10 md:h-10 text-ink">
+            <Link href="/" aria-label="STP Running Club — home" className="flex items-center gap-3 shrink-0 overflow-visible">
+              <span className="hidden sm:block w-12 md:w-14 text-ink shrink-0" aria-hidden>
                 <LogoMonogram />
               </span>
-              <span className="hidden sm:flex flex-col leading-none">
+              <span className="flex flex-col leading-none">
                 <span className="font-display font-black text-base md:text-lg tracking-tight uppercase">
                   STP <span className="font-light opacity-60">·</span> Running Club
                 </span>
