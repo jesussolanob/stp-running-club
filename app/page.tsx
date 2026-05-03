@@ -18,24 +18,50 @@ import { Activity as ActivityIcon, Users, Heart, Dumbbell } from "lucide-react";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-async function loadData() {
-  const sb = supabaseAdmin();
-  const { data: athletes } = await sb
-    .from("athletes")
-    .select("id, strava_id, name, avatar_url")
-    .order("name");
-  const { data: activities } = await sb
-    .from("activities")
-    .select("id, athlete_id, type, sport_type, name, start_date, moving_time, distance, total_elevation_gain, average_heartrate, max_heartrate, average_speed, kilojoules")
-    .order("start_date", { ascending: false });
-  return {
-    athletes: (athletes ?? []) as Athlete[],
-    activities: (activities ?? []) as Activity[]
-  };
+async function loadData(): Promise<{ athletes: Athlete[]; activities: Activity[]; error: string | null }> {
+  try {
+    if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+      return { athletes: [], activities: [], error: "Faltan variables de entorno de Supabase" };
+    }
+    const sb = supabaseAdmin();
+    const { data: athletes, error: aErr } = await sb
+      .from("athletes")
+      .select("id, strava_id, name, avatar_url")
+      .order("name");
+    if (aErr) return { athletes: [], activities: [], error: `Supabase athletes: ${aErr.message}` };
+    const { data: activities, error: actErr } = await sb
+      .from("activities")
+      .select("id, athlete_id, type, sport_type, name, start_date, moving_time, distance, total_elevation_gain, average_heartrate, max_heartrate, average_speed, kilojoules")
+      .order("start_date", { ascending: false });
+    if (actErr) return { athletes: (athletes ?? []) as Athlete[], activities: [], error: `Supabase activities: ${actErr.message}` };
+    return {
+      athletes: (athletes ?? []) as Athlete[],
+      activities: (activities ?? []) as Activity[],
+      error: null
+    };
+  } catch (e) {
+    return { athletes: [], activities: [], error: (e as Error).message };
+  }
 }
 
 export default async function Home() {
-  const { athletes, activities } = await loadData();
+  const { athletes, activities, error } = await loadData();
+
+  if (error) {
+    return (
+      <div className="card p-8 max-w-2xl mx-auto mt-10">
+        <h1 className="text-2xl font-bold mb-3">No se pudo cargar el dashboard</h1>
+        <p className="text-slate-400 mb-4 text-sm">Error: <code className="text-stp-orange">{error}</code></p>
+        <p className="text-slate-400 text-sm">
+          Verifica en Vercel que las variables de entorno <code>NEXT_PUBLIC_SUPABASE_URL</code>,{" "}
+          <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> y <code>SUPABASE_SERVICE_ROLE_KEY</code> estén configuradas,
+          y que el SQL de <code>supabase/schema.sql</code> haya sido ejecutado.
+        </p>
+        <Link href="/connect" className="btn-strava mt-6 inline-flex">Conectar Strava</Link>
+      </div>
+    );
+  }
+
   const { start, end } = weekRange();
 
   const weekActs = activities.filter(a => {
