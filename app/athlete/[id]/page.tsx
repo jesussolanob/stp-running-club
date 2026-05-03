@@ -13,8 +13,11 @@ import {
 } from "@/lib/metrics";
 import { GYM_TYPES, RUN_TYPES } from "@/lib/strava";
 import StreakCalendar from "@/components/StreakCalendar";
+import ActivityCalendar from "@/components/ActivityCalendar";
 import HrChart from "@/components/HrChart";
 import WeeklyVolume from "@/components/WeeklyVolume";
+import RouteTrace from "@/components/RouteTrace";
+import { emojiForSport, labelForSport } from "@/lib/activity-icon";
 import { format, parseISO, subDays } from "date-fns";
 import { es } from "date-fns/locale";
 
@@ -34,7 +37,7 @@ export default async function AthletePage({ params }: { params: Promise<{ id: st
   const { data: activities } = await sb
     .from("activities")
     .select(
-      "id, athlete_id, type, sport_type, name, start_date, moving_time, distance, total_elevation_gain, average_heartrate, max_heartrate, average_speed, kilojoules"
+      "id, athlete_id, type, sport_type, name, start_date, moving_time, distance, total_elevation_gain, average_heartrate, max_heartrate, average_speed, kilojoules, summary_polyline"
     )
     .eq("athlete_id", id)
     .order("start_date", { ascending: false });
@@ -123,11 +126,20 @@ export default async function AthletePage({ params }: { params: Promise<{ id: st
         <HrChart data={hrSeries.slice(-15).reverse()} />
       </section>
 
-      {/* HEATMAP */}
+      {/* MONTHLY CALENDAR with activity emoji */}
       <section>
         <div className="mb-5">
-          <span className="kicker">Calendario · 90 días</span>
+          <span className="kicker">Calendario mensual</span>
           <h2 className="display-h3 mt-2">Actividad</h2>
+        </div>
+        <ActivityCalendar days={heatmap} />
+      </section>
+
+      {/* HEATMAP — 90 días */}
+      <section>
+        <div className="mb-5">
+          <span className="kicker">Rachas · 90 días</span>
+          <h2 className="display-h3 mt-2">Heatmap</h2>
         </div>
         <StreakCalendar days={heatmap} />
       </section>
@@ -158,7 +170,45 @@ export default async function AthletePage({ params }: { params: Promise<{ id: st
         </div>
       </section>
 
-      {/* RECENT */}
+      {/* ROUTES */}
+      {acts.some(a => a.summary_polyline) && (
+        <section>
+          <div className="mb-5">
+            <span className="kicker">Rutas recientes</span>
+            <h2 className="display-h3 mt-2">Trazos</h2>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            {acts
+              .filter(a => a.summary_polyline)
+              .slice(0, 8)
+              .map(a => (
+                <div key={a.id} className="surface-paper p-4 flex flex-col gap-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="text-base shrink-0" aria-hidden>
+                        {emojiForSport(a.sport_type || a.type)}
+                      </span>
+                      <span className="font-mono text-[10px] tracking-[0.1em] uppercase text-stone truncate">
+                        {format(parseISO(a.start_date), "d MMM", { locale: es })} · {labelForSport(a.sport_type || a.type)}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="aspect-[2/1] bg-bone flex items-center justify-center text-club">
+                    <RouteTrace polyline={a.summary_polyline} size={120} strokeColor="currentColor" />
+                  </div>
+                  <div className="text-xs font-display font-semibold truncate">{a.name}</div>
+                  <div className="flex items-center justify-between font-mono text-[11px] tabular-nums text-graphite">
+                    <span>{((a.distance ?? 0) / 1000).toFixed(2)} km</span>
+                    <span>{fmtDuration(a.moving_time)}</span>
+                    <span>{a.average_heartrate ? `${Math.round(a.average_heartrate)} bpm` : "—"}</span>
+                  </div>
+                </div>
+              ))}
+          </div>
+        </section>
+      )}
+
+      {/* RECENT BITÁCORA */}
       <section>
         <div className="mb-5">
           <span className="kicker">Bitácora</span>
@@ -183,8 +233,9 @@ export default async function AthletePage({ params }: { params: Promise<{ id: st
                 <span className="font-mono text-xs uppercase tracking-[0.08em] text-stone">
                   {format(parseISO(a.start_date), "d MMM", { locale: es })}
                 </span>
-                <span className="font-mono text-xs uppercase tracking-[0.08em] text-graphite">
-                  {a.sport_type || a.type}
+                <span className="font-mono text-xs uppercase tracking-[0.08em] text-graphite flex items-center gap-1">
+                  <span aria-hidden>{emojiForSport(a.sport_type || a.type)}</span>
+                  <span>{labelForSport(a.sport_type || a.type)}</span>
                 </span>
                 <span className="text-sm truncate">{a.name}</span>
                 <span className="font-mono text-sm text-right tabular-nums">{((a.distance ?? 0) / 1000).toFixed(2)} km</span>
@@ -200,8 +251,9 @@ export default async function AthletePage({ params }: { params: Promise<{ id: st
             {acts.slice(0, 20).map(a => (
               <div key={a.id} className="px-4 py-4">
                 <div className="flex items-center justify-between mb-1">
-                  <span className="font-mono text-[10px] tracking-[0.1em] uppercase text-stone">
-                    {format(parseISO(a.start_date), "d MMM", { locale: es })} · {a.sport_type || a.type}
+                  <span className="font-mono text-[10px] tracking-[0.1em] uppercase text-stone flex items-center gap-1">
+                    <span aria-hidden>{emojiForSport(a.sport_type || a.type)}</span>
+                    <span>{format(parseISO(a.start_date), "d MMM", { locale: es })} · {labelForSport(a.sport_type || a.type)}</span>
                   </span>
                   <span className="font-mono text-xs tabular-nums">
                     {a.average_heartrate ? `${Math.round(a.average_heartrate)} bpm` : ""}

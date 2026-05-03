@@ -34,6 +34,13 @@ export type StravaActivity = {
   kilojoules?: number;
   suffer_score?: number;
   athlete: { id: number };
+  start_latlng?: [number, number] | null;
+  end_latlng?: [number, number] | null;
+  map?: {
+    id?: string;
+    summary_polyline?: string | null;
+    polyline?: string | null;
+  };
 };
 
 export function buildAuthorizeUrl(state: string) {

@@ -15,6 +15,7 @@ export type Activity = {
   max_heartrate: number | null;
   average_speed: number | null;
   kilojoules: number | null;
+  summary_polyline?: string | null;
 };
 
 export type Athlete = {
@@ -133,21 +134,36 @@ export function computeStreak(activeDates: Set<string>) {
   return streak;
 }
 
-export function buildHeatmap(
-  activities: Activity[],
-  rangeDays = 91
-): { date: string; minutes: number }[] {
+export type HeatmapDay = { date: string; minutes: number; topSport: string | null };
+
+export function buildHeatmap(activities: Activity[], rangeDays = 91): HeatmapDay[] {
   const today = new Date();
   const start = subDays(today, rangeDays - 1);
   const days = eachDayOfInterval({ start, end: today });
-  const map = new Map<string, number>();
+  const minByDay = new Map<string, number>();
+  const sportByDay = new Map<string, Map<string, number>>();
   for (const a of activities) {
     const k = a.start_date.slice(0, 10);
-    map.set(k, (map.get(k) ?? 0) + a.moving_time / 60);
+    minByDay.set(k, (minByDay.get(k) ?? 0) + a.moving_time / 60);
+    const sport = a.sport_type || a.type || "";
+    if (!sportByDay.has(k)) sportByDay.set(k, new Map());
+    const m = sportByDay.get(k)!;
+    m.set(sport, (m.get(sport) ?? 0) + a.moving_time);
   }
   return days.map(d => {
     const k = format(d, "yyyy-MM-dd");
-    return { date: k, minutes: Math.round(map.get(k) ?? 0) };
+    const sportMap = sportByDay.get(k);
+    let topSport: string | null = null;
+    if (sportMap) {
+      let max = 0;
+      for (const [s, sec] of sportMap) {
+        if (sec > max) {
+          max = sec;
+          topSport = s;
+        }
+      }
+    }
+    return { date: k, minutes: Math.round(minByDay.get(k) ?? 0), topSport };
   });
 }
 

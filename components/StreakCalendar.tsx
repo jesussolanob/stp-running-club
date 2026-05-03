@@ -3,8 +3,9 @@
 import { useMemo } from "react";
 import { format, parseISO, getDay } from "date-fns";
 import { es } from "date-fns/locale";
+import { labelForSport } from "@/lib/activity-icon";
 
-type Day = { date: string; minutes: number };
+type Day = { date: string; minutes: number; topSport?: string | null };
 
 export default function StreakCalendar({ days, title }: { days: Day[]; title?: string }) {
   const weeks = useMemo(() => {
@@ -51,7 +52,9 @@ export default function StreakCalendar({ days, title }: { days: Day[]; title?: s
                   className={`w-3 h-3 ${d ? colorFor(d.minutes) : "bg-transparent"}`}
                   title={
                     d
-                      ? `${format(parseISO(d.date), "d MMM", { locale: es })} · ${d.minutes} min`
+                      ? `${format(parseISO(d.date), "d MMM", { locale: es })} · ${d.minutes} min${
+                          d.topSport ? " · " + labelForSport(d.topSport) : ""
+                        }`
                       : ""
                   }
                 />

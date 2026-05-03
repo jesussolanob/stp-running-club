@@ -13,6 +13,8 @@ import StreakCalendar from "@/components/StreakCalendar";
 import Leaderboard from "@/components/Leaderboard";
 import PrTable from "@/components/PrTable";
 import PrRanking from "@/components/PrRanking";
+import CompareChart from "@/components/CompareChart";
+import ActivityCalendar from "@/components/ActivityCalendar";
 import { AvilaSilhouette } from "@/components/brand/Logo";
 
 export const dynamic = "force-dynamic";
@@ -32,7 +34,7 @@ async function loadData(): Promise<{ athletes: Athlete[]; activities: Activity[]
     const { data: activities, error: actErr } = await sb
       .from("activities")
       .select(
-        "id, athlete_id, type, sport_type, name, start_date, moving_time, distance, total_elevation_gain, average_heartrate, max_heartrate, average_speed, kilojoules"
+        "id, athlete_id, type, sport_type, name, start_date, moving_time, distance, total_elevation_gain, average_heartrate, max_heartrate, average_speed, kilojoules, summary_polyline"
       )
       .order("start_date", { ascending: false });
     if (actErr)
@@ -156,21 +158,33 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* HEATMAP */}
+      {/* COMPARE CHART */}
+      <section id="compare">
+        <SectionHeader kicker="03 · Comparativa" title="Cabeza a cabeza" meta="Cambia métrica + período" />
+        <CompareChart athletes={athletes} activities={activities} />
+      </section>
+
+      {/* MONTHLY ACTIVITY CALENDAR */}
       <section>
-        <SectionHeader kicker="03 · Actividad" title="Calendario del club" meta="Últimos 90 días" />
+        <SectionHeader kicker="04 · Calendario" title="Actividad del mes" meta="Por tipo" />
+        <ActivityCalendar days={heatmap} />
+      </section>
+
+      {/* HEATMAP — 90 días */}
+      <section>
+        <SectionHeader kicker="05 · Rachas" title="Calendario del club" meta="Últimos 90 días" />
         <StreakCalendar days={heatmap} />
       </section>
 
       {/* PR TABLE — comparativa */}
       <section id="prs">
-        <SectionHeader kicker="04 · Récords personales" title="Comparativa" meta="1K · 5K · 10K · 21K · 42K" />
+        <SectionHeader kicker="06 · Récords personales" title="Comparativa" meta="1K · 5K · 10K · 21K · 42K" />
         <PrTable rows={prRows} />
       </section>
 
       {/* HISTORICAL LEADERBOARD */}
       <section>
-        <SectionHeader kicker="05 · Histórico" title="Ranking del club" meta="All time" />
+        <SectionHeader kicker="07 · Histórico" title="Ranking del club" meta="All time" />
         <Leaderboard rows={allTime} />
       </section>
 

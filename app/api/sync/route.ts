@@ -58,6 +58,9 @@ export async function GET(req: Request) {
           max_speed: act.max_speed ?? null,
           kilojoules: act.kilojoules ?? null,
           suffer_score: act.suffer_score ?? null,
+          summary_polyline: act.map?.summary_polyline ?? null,
+          start_lat: act.start_latlng?.[0] ?? null,
+          start_lng: act.start_latlng?.[1] ?? null,
           raw: act as unknown as Record<string, unknown>
         }));
         await sb.from("activities").upsert(rows, { onConflict: "id" });
