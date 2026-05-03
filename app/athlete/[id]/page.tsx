@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { supabaseAdmin } from "@/lib/supabase";
 import {
   Activity,
-  Athlete,
   PR_DISTANCES,
   activitiesByWeek,
   buildHeatmap,
@@ -34,7 +33,9 @@ export default async function AthletePage({ params }: { params: Promise<{ id: st
 
   const { data: activities } = await sb
     .from("activities")
-    .select("id, athlete_id, type, sport_type, name, start_date, moving_time, distance, total_elevation_gain, average_heartrate, max_heartrate, average_speed, kilojoules")
+    .select(
+      "id, athlete_id, type, sport_type, name, start_date, moving_time, distance, total_elevation_gain, average_heartrate, max_heartrate, average_speed, kilojoules"
+    )
     .eq("athlete_id", id)
     .order("start_date", { ascending: false });
 
@@ -63,103 +64,172 @@ export default async function AthletePage({ params }: { params: Promise<{ id: st
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          {athlete.avatar_url ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={athlete.avatar_url as string} alt="" className="w-16 h-16 rounded-full" />
-          ) : (
-            <div className="w-16 h-16 rounded-full bg-stp-line" />
-          )}
-          <div>
-            <h1 className="text-3xl font-black">{athlete.name}</h1>
-            <p className="text-slate-400 text-sm">
-              {athlete.city ?? "—"} · racha {streak} días
-              {athlete.last_sync_at ? ` · sync ${format(parseISO(athlete.last_sync_at as string), "d MMM HH:mm", { locale: es })}` : ""}
-            </p>
+    <div className="space-y-10 md:space-y-16">
+      {/* HERO */}
+      <section className="border-b border-ink/15 pb-8 md:pb-12">
+        <Link
+          href="/"
+          className="inline-block font-mono text-[10px] tracking-[0.12em] uppercase text-stone hover:text-ink mb-6"
+        >
+          ← Club
+        </Link>
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+          <div className="flex items-center gap-4 md:gap-6">
+            {athlete.avatar_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={athlete.avatar_url as string}
+                alt=""
+                className="w-20 h-20 md:w-28 md:h-28 grayscale border border-ink/20 shrink-0"
+              />
+            ) : (
+              <div className="w-20 h-20 md:w-28 md:h-28 bg-bone-warm border border-ink/20 inline-flex items-center justify-center font-display font-black text-xl shrink-0">
+                STP
+              </div>
+            )}
+            <div>
+              <span className="kicker">Miembro · {String(athlete.strava_id).slice(-3).padStart(3, "0")}</span>
+              <h1 className="display-section mt-2">{athlete.name}</h1>
+              <div className="font-mono text-[11px] tracking-[0.1em] uppercase text-stone mt-2 flex flex-wrap items-center gap-2">
+                <span>{athlete.city ?? "Caracas"}</span>
+                <span className="opacity-50">·</span>
+                <span className="text-club">Racha {streak}d</span>
+                {athlete.last_sync_at && (
+                  <>
+                    <span className="opacity-50">·</span>
+                    <span>
+                      Sync {format(parseISO(athlete.last_sync_at as string), "d MMM HH:mm", { locale: es })}
+                    </span>
+                  </>
+                )}
+              </div>
+            </div>
           </div>
         </div>
-        <Link href="/" className="text-sm text-slate-400 hover:text-white">← Dashboard</Link>
-      </div>
-
-      <section className="grid grid-cols-2 md:grid-cols-5 gap-4">
-        <Stat label="Tiempo total" value={fmtDuration(totalSec)} />
-        <Stat label="Distancia" value={`${totalKm.toFixed(1)} km`} />
-        <Stat label="Elevación" value={`${totalElev} m`} />
-        <Stat label="Sesiones run" value={runs.length} />
-        <Stat label="Sesiones gym" value={gym.length} />
       </section>
 
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {/* STATS */}
+      <section className="grid grid-cols-2 md:grid-cols-5 gap-px bg-ink/10 -mx-4 md:mx-0 border-y md:border border-ink/10">
+        <Stat label="Tiempo" value={fmtDuration(totalSec)} />
+        <Stat label="Distancia" value={`${totalKm.toFixed(1)}`} suffix="km" />
+        <Stat label="Elevación" value={`${totalElev}`} suffix="m" />
+        <Stat label="Run" value={runs.length} />
+        <Stat label="Gym" value={gym.length} />
+      </section>
+
+      {/* CHARTS */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
         <WeeklyVolume data={weekly} />
         <HrChart data={hrSeries.slice(-15).reverse()} />
       </section>
 
+      {/* HEATMAP */}
       <section>
-        <StreakCalendar days={heatmap} title="Calendario de actividad — últimos 90 días" />
+        <div className="mb-5">
+          <span className="kicker">Calendario · 90 días</span>
+          <h2 className="display-h3 mt-2">Actividad</h2>
+        </div>
+        <StreakCalendar days={heatmap} />
       </section>
 
-      <section className="card p-5">
-        <h3 className="font-semibold mb-4">Récords personales</h3>
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-          {PR_DISTANCES.map(d => {
-            const pr = bestTimeForDistance(acts, d.meters);
-            return (
-              <div key={d.key} className="bg-stp-dark border border-stp-line rounded-xl p-4">
-                <div className="text-xs text-slate-400">{d.label}</div>
-                <div className="text-2xl font-bold tabular-nums mt-1">
-                  {pr ? fmtTime(pr.sec) : "—"}
+      {/* PRs */}
+      <section>
+        <div className="mb-5">
+          <span className="kicker">Personal records</span>
+          <h2 className="display-h3 mt-2">Tiempos</h2>
+        </div>
+        <div className="surface-paper p-5 md:p-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+            {PR_DISTANCES.map(d => {
+              const pr = bestTimeForDistance(acts, d.meters);
+              return (
+                <div key={d.key} className="border-t border-ink pt-3">
+                  <div className="font-mono text-[10px] tracking-[0.12em] uppercase text-stone">{d.label}</div>
+                  <div className="font-display font-black text-2xl md:text-3xl tabular-nums tracking-tight mt-2">
+                    {pr ? fmtTime(pr.sec) : "—"}
+                  </div>
+                  <div className="font-mono text-[10px] tracking-[0.1em] uppercase text-stone mt-1">
+                    {pr ? format(parseISO(pr.date), "d MMM yyyy", { locale: es }) : "Sin registro"}
+                  </div>
                 </div>
-                <div className="text-[10px] text-slate-500 mt-1">
-                  {pr ? format(parseISO(pr.date), "d MMM yyyy", { locale: es }) : "Sin registro"}
-                </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       </section>
 
-      <section className="card p-5">
-        <h3 className="font-semibold mb-3">Últimas actividades</h3>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="text-slate-400 text-xs uppercase">
-              <tr>
-                <th className="text-left py-2">Fecha</th>
-                <th className="text-left">Tipo</th>
-                <th className="text-left">Nombre</th>
-                <th className="text-right">Distancia</th>
-                <th className="text-right">Tiempo</th>
-                <th className="text-right">HR</th>
-              </tr>
-            </thead>
-            <tbody>
-              {acts.slice(0, 20).map(a => (
-                <tr key={a.id} className="border-t border-stp-line">
-                  <td className="py-2 text-slate-400">
-                    {format(parseISO(a.start_date), "d MMM", { locale: es })}
-                  </td>
-                  <td>{a.sport_type || a.type}</td>
-                  <td className="truncate max-w-xs">{a.name}</td>
-                  <td className="text-right tabular-nums">{((a.distance ?? 0) / 1000).toFixed(2)} km</td>
-                  <td className="text-right tabular-nums">{fmtDuration(a.moving_time)}</td>
-                  <td className="text-right tabular-nums">{a.average_heartrate ? Math.round(a.average_heartrate) : "—"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {/* RECENT */}
+      <section>
+        <div className="mb-5">
+          <span className="kicker">Bitácora</span>
+          <h2 className="display-h3 mt-2">Últimas actividades</h2>
+        </div>
+        <div className="surface-paper">
+          {/* desktop */}
+          <div className="hidden md:block">
+            <div className="grid grid-cols-[80px_120px_1fr_100px_100px_60px] gap-4 px-5 py-3 border-b border-ink/15 font-mono text-[10px] tracking-[0.12em] uppercase text-stone">
+              <span>Fecha</span>
+              <span>Tipo</span>
+              <span>Nombre</span>
+              <span className="text-right">Distancia</span>
+              <span className="text-right">Tiempo</span>
+              <span className="text-right">HR</span>
+            </div>
+            {acts.slice(0, 20).map(a => (
+              <div
+                key={a.id}
+                className="grid grid-cols-[80px_120px_1fr_100px_100px_60px] gap-4 px-5 py-3 items-center border-b border-ink/8 last:border-0"
+              >
+                <span className="font-mono text-xs uppercase tracking-[0.08em] text-stone">
+                  {format(parseISO(a.start_date), "d MMM", { locale: es })}
+                </span>
+                <span className="font-mono text-xs uppercase tracking-[0.08em] text-graphite">
+                  {a.sport_type || a.type}
+                </span>
+                <span className="text-sm truncate">{a.name}</span>
+                <span className="font-mono text-sm text-right tabular-nums">{((a.distance ?? 0) / 1000).toFixed(2)} km</span>
+                <span className="font-mono text-sm text-right tabular-nums">{fmtDuration(a.moving_time)}</span>
+                <span className="font-mono text-sm text-right tabular-nums">
+                  {a.average_heartrate ? Math.round(a.average_heartrate) : "—"}
+                </span>
+              </div>
+            ))}
+          </div>
+          {/* mobile */}
+          <div className="md:hidden divide-y divide-ink/10">
+            {acts.slice(0, 20).map(a => (
+              <div key={a.id} className="px-4 py-4">
+                <div className="flex items-center justify-between mb-1">
+                  <span className="font-mono text-[10px] tracking-[0.1em] uppercase text-stone">
+                    {format(parseISO(a.start_date), "d MMM", { locale: es })} · {a.sport_type || a.type}
+                  </span>
+                  <span className="font-mono text-xs tabular-nums">
+                    {a.average_heartrate ? `${Math.round(a.average_heartrate)} bpm` : ""}
+                  </span>
+                </div>
+                <div className="text-sm font-display font-semibold truncate">{a.name}</div>
+                <div className="mt-2 flex items-center gap-4 font-mono text-xs tabular-nums">
+                  <span>{((a.distance ?? 0) / 1000).toFixed(2)} km</span>
+                  <span className="text-stone">·</span>
+                  <span>{fmtDuration(a.moving_time)}</span>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
     </div>
   );
 }
 
-function Stat({ label, value }: { label: string; value: string | number }) {
+function Stat({ label, value, suffix }: { label: string; value: string | number; suffix?: string }) {
   return (
-    <div className="card p-4">
-      <div className="text-xs text-slate-400">{label}</div>
-      <div className="text-xl font-bold mt-1">{value}</div>
+    <div className="bg-bone p-4 md:p-5">
+      <div className="kicker-sm text-stone">{label}</div>
+      <div className="mt-2 flex items-baseline gap-1.5">
+        <span className="font-display font-black text-xl md:text-3xl tracking-tighter leading-none">{value}</span>
+        {suffix && <span className="font-mono text-[10px] text-stone uppercase tracking-[0.1em]">{suffix}</span>}
+      </div>
     </div>
   );
 }

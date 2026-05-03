@@ -6,13 +6,7 @@ import { es } from "date-fns/locale";
 
 type Day = { date: string; minutes: number };
 
-export default function StreakCalendar({
-  days,
-  title
-}: {
-  days: Day[];
-  title?: string;
-}) {
+export default function StreakCalendar({ days, title }: { days: Day[]; title?: string }) {
   const weeks = useMemo(() => {
     if (!days.length) return [];
     const padded: (Day | null)[] = [];
@@ -27,44 +21,52 @@ export default function StreakCalendar({
   }, [days]);
 
   function colorFor(min: number) {
-    if (!min) return "bg-stp-line";
-    if (min < 20) return "bg-orange-900/60";
-    if (min < 45) return "bg-orange-700";
-    if (min < 75) return "bg-orange-500";
-    return "bg-orange-400";
+    if (!min) return "bg-bone-warm";
+    if (min < 20) return "bg-ink/15";
+    if (min < 45) return "bg-ink/35";
+    if (min < 75) return "bg-ink/65";
+    return "bg-club";
   }
 
   const totalMinutes = days.reduce((s, d) => s + d.minutes, 0);
   const activeDays = days.filter(d => d.minutes > 0).length;
 
   return (
-    <div className="card p-5">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="font-semibold">{title ?? "Actividad — últimos 90 días"}</h3>
-        <div className="text-xs text-slate-400">
-          {activeDays} días activos · {Math.round(totalMinutes / 60)}h totales
+    <div className="surface-paper p-5 md:p-6">
+      {(title || true) && (
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
+          {title && <span className="kicker">{title}</span>}
+          <div className="font-mono text-[10px] tracking-[0.1em] uppercase text-stone">
+            {activeDays} días activos · {Math.round(totalMinutes / 60)}h totales
+          </div>
+        </div>
+      )}
+      <div className="overflow-x-auto pb-2 -mx-5 md:mx-0 px-5 md:px-0">
+        <div className="flex gap-1 min-w-max">
+          {weeks.map((week, wi) => (
+            <div key={wi} className="flex flex-col gap-1">
+              {week.map((d, di) => (
+                <div
+                  key={di}
+                  className={`w-3 h-3 ${d ? colorFor(d.minutes) : "bg-transparent"}`}
+                  title={
+                    d
+                      ? `${format(parseISO(d.date), "d MMM", { locale: es })} · ${d.minutes} min`
+                      : ""
+                  }
+                />
+              ))}
+            </div>
+          ))}
         </div>
       </div>
-      <div className="flex gap-1 overflow-x-auto pb-1">
-        {weeks.map((week, wi) => (
-          <div key={wi} className="flex flex-col gap-1">
-            {week.map((d, di) => (
-              <div
-                key={di}
-                className={`w-3 h-3 rounded-sm ${d ? colorFor(d.minutes) : "bg-transparent"}`}
-                title={d ? `${format(parseISO(d.date), "d MMM", { locale: es })} · ${d.minutes} min` : ""}
-              />
-            ))}
-          </div>
-        ))}
-      </div>
-      <div className="flex items-center gap-2 mt-3 text-[10px] text-slate-500">
+      <div className="flex items-center gap-2 mt-4 font-mono text-[10px] tracking-[0.1em] uppercase text-stone">
         <span>menos</span>
-        <span className="w-3 h-3 rounded-sm bg-stp-line" />
-        <span className="w-3 h-3 rounded-sm bg-orange-900/60" />
-        <span className="w-3 h-3 rounded-sm bg-orange-700" />
-        <span className="w-3 h-3 rounded-sm bg-orange-500" />
-        <span className="w-3 h-3 rounded-sm bg-orange-400" />
+        <span className="w-3 h-3 bg-bone-warm border border-ink/10" />
+        <span className="w-3 h-3 bg-ink/15" />
+        <span className="w-3 h-3 bg-ink/35" />
+        <span className="w-3 h-3 bg-ink/65" />
+        <span className="w-3 h-3 bg-club" />
         <span>más</span>
       </div>
     </div>

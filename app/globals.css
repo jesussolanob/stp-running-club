@@ -3,34 +3,217 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: dark;
+  --stp-club: #B8362A;
+  --stp-club-deep: #8C2419;
+  --stp-ink: #111111;
+  --stp-bone: #F0EBE1;
+  --stp-bone-warm: #E4DDCD;
+  --stp-paper: #F7F4EC;
+  --stp-graphite: #2A2A28;
+  --stp-fog: #9A9690;
+  --stp-stone: #6B6862;
+  --stp-avila: #2F4A3A;
+  --stp-azul: #1F3A5F;
+  --stp-mostaza: #C99A2E;
+
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+
+  color-scheme: light;
 }
+
+* { box-sizing: border-box; }
 
 html, body {
-  background: #0F1115;
-  color: #E6E8EC;
-}
-
-body {
-  font-family: Inter, system-ui, -apple-system, sans-serif;
+  background: var(--stp-bone);
+  color: var(--stp-ink);
+  font-family: var(--font-body), Archivo, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-.card {
-  background: #161A21;
-  border: 1px solid #252A33;
-  border-radius: 14px;
+::selection {
+  background: var(--stp-club);
+  color: var(--stp-bone);
 }
 
-.btn-strava {
-  background: #FC4C02;
-  color: #fff;
-  font-weight: 600;
-  padding: 10px 16px;
-  border-radius: 10px;
+/* ---------------------------------------------------------------------- */
+/* Brand primitives                                                       */
+/* ---------------------------------------------------------------------- */
+
+.kicker {
+  font-family: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--stp-graphite);
+}
+
+.kicker-sm {
+  font-family: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.mono {
+  font-family: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.04em;
+}
+
+.display {
+  font-family: var(--font-display), Archivo, system-ui, sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+
+.hairline {
+  height: 1px;
+  background: var(--stp-ink);
+  opacity: 0.18;
+  width: 100%;
+  border: 0;
+}
+
+.hairline-strong {
+  height: 1px;
+  background: var(--stp-ink);
+  opacity: 0.4;
+  width: 100%;
+  border: 0;
+}
+
+/* Surface tokens */
+.surface-paper {
+  background: var(--stp-paper);
+  border: 1px solid rgba(17, 17, 17, 0.1);
+}
+
+.surface-bone-warm {
+  background: var(--stp-bone-warm);
+  border: 1px solid rgba(17, 17, 17, 0.1);
+}
+
+.surface-ink {
+  background: var(--stp-ink);
+  color: var(--stp-bone);
+}
+
+/* Tech strip (coords / kicker line) */
+.tech-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-mono), "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--stp-graphite);
+  flex-wrap: wrap;
+}
+.tech-strip .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--stp-club);
+  flex-shrink: 0;
+}
+
+/* CTA button — Club Red border, fills on hover */
+.btn-club {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  transition: background 0.15s;
+  padding: 10px 18px;
+  border: 1px solid var(--stp-club);
+  color: var(--stp-club);
+  background: transparent;
+  font-family: var(--font-mono), "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: background 0.2s ease, color 0.2s ease;
+  cursor: pointer;
 }
-.btn-strava:hover { background: #e54400; }
+.btn-club:hover { background: var(--stp-club); color: var(--stp-bone); }
+
+.btn-ink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 1px solid var(--stp-ink);
+  color: var(--stp-bone);
+  background: var(--stp-ink);
+  font-family: var(--font-mono), "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: opacity 0.2s ease;
+  cursor: pointer;
+}
+.btn-ink:hover { opacity: 0.85; }
+
+/* Card row that gains Club Red left edge on hover */
+.row-hover {
+  position: relative;
+  transition: background 0.15s ease;
+}
+.row-hover::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 0;
+  background: var(--stp-club);
+  transition: width 0.2s ease;
+}
+.row-hover:hover::before { width: 2px; }
+
+/* Mobile-friendly responsive scale for display */
+.display-hero {
+  font-family: var(--font-display), Archivo, system-ui, sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 0.88;
+  text-transform: uppercase;
+  font-size: clamp(48px, 11vw, 130px);
+}
+
+.display-section {
+  font-family: var(--font-display), Archivo, system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+  text-transform: uppercase;
+  font-size: clamp(32px, 6vw, 64px);
+}
+
+.display-h3 {
+  font-family: var(--font-display), Archivo, system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  font-size: clamp(22px, 3vw, 32px);
+}
+
+/* Accessible focus state on every interactive */
+:focus-visible {
+  outline: 2px solid var(--stp-club);
+  outline-offset: 2px;
+}

@@ -4,19 +4,41 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 
 export default function HrChart({ data }: { data: { name: string; hr: number }[] }) {
   return (
-    <div className="card p-5">
-      <h3 className="font-semibold mb-4">Frecuencia cardíaca promedio (últimos 30 días)</h3>
-      <div className="h-64">
+    <div className="surface-paper p-5 md:p-6">
+      <span className="kicker">Heart rate · 30 días</span>
+      <h3 className="display-h3 mt-2 mb-5">FC promedio</h3>
+      <div className="h-56 md:h-64">
         <ResponsiveContainer>
           <BarChart data={data} margin={{ top: 8, right: 8, bottom: 8, left: 0 }}>
-            <CartesianGrid stroke="#252A33" vertical={false} />
-            <XAxis dataKey="name" stroke="#8A93A6" fontSize={11} />
-            <YAxis stroke="#8A93A6" fontSize={11} domain={[100, 200]} />
-            <Tooltip
-              contentStyle={{ background: "#161A21", border: "1px solid #252A33", borderRadius: 8, fontSize: 12 }}
-              formatter={(v: number) => [`${v} bpm`, "HR promedio"]}
+            <CartesianGrid stroke="#11111120" vertical={false} />
+            <XAxis
+              dataKey="name"
+              stroke="#6B6862"
+              fontSize={10}
+              tickLine={false}
+              axisLine={{ stroke: "#11111118" }}
+              fontFamily="JetBrains Mono"
             />
-            <Bar dataKey="hr" fill="#FC4C02" radius={[6, 6, 0, 0]} />
+            <YAxis
+              stroke="#6B6862"
+              fontSize={10}
+              domain={[100, 200]}
+              tickLine={false}
+              axisLine={false}
+              fontFamily="JetBrains Mono"
+            />
+            <Tooltip
+              cursor={{ fill: "#11111108" }}
+              contentStyle={{
+                background: "#F0EBE1",
+                border: "1px solid #11111125",
+                borderRadius: 0,
+                fontSize: 11,
+                fontFamily: "JetBrains Mono"
+              }}
+              formatter={(v: number) => [`${v} bpm`, "HR"]}
+            />
+            <Bar dataKey="hr" fill="#111111" />
           </BarChart>
         </ResponsiveContainer>
       </div>
