@@ -22,9 +22,17 @@ export default function ConnectPage() {
           Solo lectura · Nunca publicamos en tu perfil
         </p>
 
-        <a className="btn-club" href={authUrl}>
-          Conectar con Strava →
+        <a
+          className="btn-ink"
+          href={authUrl}
+          style={{ background: "#FC4C02", borderColor: "#FC4C02" }}
+        >
+          <span>Conectar con Strava</span>
+          <span aria-hidden>→</span>
         </a>
+        <p className="mt-3 font-mono text-[10px] tracking-[0.1em] uppercase text-stone">
+          Powered by Strava — solo lectura
+        </p>
 
         <hr className="hairline my-8" />
 

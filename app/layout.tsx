@@ -74,6 +74,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <span>10.4806° N · 66.9036° W · +900 M ASL</span>
             </div>
             <span>Success Through Passion</span>
+            <a
+              href="https://www.strava.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-ink transition-colors"
+            >
+              Powered by Strava
+            </a>
             <span>STP · CCS · ESTD 2026</span>
           </div>
         </footer>
